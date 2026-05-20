@@ -1,0 +1,72 @@
+# ============================================================
+# publish.yaml 示例 - 多平台发布配置
+# ============================================================
+# 将此文件放在内容目录根下，与视频/图片/文章文件同级
+# 运行: python main.py publish ./your-content-dir/
+
+# ── 内容类型 ──────────────────────────────────────────────
+# video   = 视频投稿
+# article = 图文文章
+type: video
+
+# ── 默认值（各平台未单独设置时使用）──────────────────────
+title: "周末探店记录"
+tags: ["探店", "美食", "vlog"]
+cover: cover.jpg
+description: "跟着镜头逛逛周末发现的宝藏小店"
+
+# ── B站 ──────────────────────────────────────────────────
+bilibili:
+  enabled: true
+  title: "【探店vlog】这家店绝了🔥"
+  video: video.mp4
+  partition: "生活/日常"      # 分区，完整列表见 adapters/bilibili.py
+  tags: ["探店", "美食", "vlog", "周末"]
+  description: "周末偶然发现的一家宝藏小店，味道绝了"
+  # ── 如果发专栏文章 ──
+  # body: article.md         # Markdown 正文文件
+  # category: "日常"         # 专栏分类: 日常/游戏/影视/生活/兴趣/科技
+
+# ── 公众号 ────────────────────────────────────────────────
+wechat_mp:
+  enabled: true
+  title: "周末探店：被这家店惊艳到了"
+  # ── 视频类型 ──
+  video: video.mp4
+  description: "一家藏在巷子里的宝藏小店"
+  # ── 图文类型 ──
+  # body: article.md         # Markdown 正文
+  # digest: "一家藏在巷子里的宝藏小店..."  # 摘要（公众号列表页显示）
+  # images:                  # 正文内嵌图片（自动上传替换路径）
+  #   - images/img1.jpg
+  #   - images/img2.jpg
+
+# ── 抖音 ──────────────────────────────────────────────────
+douyin:
+  enabled: true
+  title: "周末探店vlog 🔥 这家宝藏小店绝了！"
+  video: video.mp4
+  tags: ["探店", "美食", "vlog"]
+  description: "周末偶然发现的一家宝藏小店"
+  # 抖音特有配置（可选）
+  # location: "北京"           # 发布位置
+  # allow_comment: true        # 是否允许评论，默认 true
+  # allow_download: true       # 是否允许下载，默认 true
+  # visibility: "public"       # 可见性: public/friends/private
+
+# ── TikTok ────────────────────────────────────────────────
+tiktok:
+  enabled: true
+  title: "Weekend Food Tour 🍜 Hidden Gem Found!"
+  video: video.mp4
+  tags: ["foodtour", "vlog", "hiddengem"]
+  description: "Found an amazing hidden restaurant this weekend"
+  # TikTok 特有配置（可选）
+  # privacy_level: "PUBLIC_TO_EVERYONE"  # 隐私级别
+  # allow_comment: true                    # 是否允许评论
+  # allow_duet: true                       # 是否允许合拍
+  # allow_stitch: true                     # 是否允许剪接
+
+# ── 禁用某平台示例 ──
+# bilibili:
+#   enabled: false

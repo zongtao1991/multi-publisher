@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Publisher - 多平台一键发布</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .header .subtitle {
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            border-radius: 16px 16px 0 0 !important;
+            padding: 16px 24px;
+        }
+
+        .card-header h5 {
+            font-weight: 600;
+            color: #374151;
+            margin: 0;
+        }
+
+        .platform-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .platform-badge.configured {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .platform-badge.not-configured {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .platform-badge .icon {
+            font-size: 1.25rem;
+        }
+
+        .content-item {
+            background: #fff;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .content-item:hover {
+            border-color: #6366f1;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+
+        .content-item.selected {
+            border-color: #6366f1;
+            background: #f0f4ff;
+        }
+
+        .content-item .title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .content-item .meta {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .content-item .type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .type-badge.video {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .type-badge.article {
+            background: #fce7f3;
+            color: #be185d;
+        }
+
+        .platform-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+
+        .platform-checkbox:hover {
+            background: #f1f5f9;
+        }
+
+        .platform-checkbox.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .platform-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+        }
+
+        .platform-checkbox .platform-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .platform-checkbox .platform-status {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .platform-status.logged-in {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .platform-status.not-logged-in {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border: none;
+            padding: 12px 32px;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-item {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .result-item.success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .result-item.failed {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .result-item.skipped {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .result-item .platform {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .result-item .message {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid #e5e7eb;
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: #6b7280;
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .auth-link {
+            color: #6366f1;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        .progress-bar-container {
+            display: none;
+            margin-top: 16px;
+        }
+
+        .progress-bar-container.show {
+            display: block;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        .modal-backdrop.show {
+            opacity: 0.5;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #6366f1;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .history-filter {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .history-filter .form-select {
+            min-width: 150px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th {
+            background: #f8fafc;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .history-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: middle;
+        }
+
+        .history-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .history-table tr.expandable {
+            cursor: pointer;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.skipped {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .error-detail {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 8px;
+            font-family: monospace;
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .expand-icon {
+            transition: transform 0.2s;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1><i class="bi bi-send-fill" style="color: #6366f1;"></i> Multi-Publisher</h1>
+                    <p class="subtitle">自媒体多平台一键发布工具</p>
+                </div>
+                <div>
+                    <button class="btn btn-outline-primary" onclick="refreshAll()">
+                        <i class="bi bi-arrow-clockwise"></i> 刷新
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('publish')" id="tab-publish">
+                <i class="bi bi-rocket-takeoff"></i> 发布管理
+            </button>
+            <button class="tab-btn" onclick="switchTab('history')" id="tab-history">
+                <i class="bi bi-clock-history"></i> 发布历史
+            </button>
+        </div>
+
+        <div class="tab-content active" id="tab-content-publish">
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="bi bi-collection"></i> 素材列表</h5>
+                        <button class="btn btn-sm btn-outline-primary" onclick="showCreateModal()">
+                            <i class="bi bi-plus"></i> 新建
+                        </button>
+                    </div>
+                    <div class="card-body" id="contentList">
+                        <div class="text-center py-4">
+                            <div class="loading-spinner"></div>
+                            <p class="mt-2 text-muted">加载中...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-pc-display"></i> 平台状态</h5>
+                    </div>
+                    <div class="card-body" id="platformStatus">
+                        <div class="text-center py-4">
+                            <div class="loading-spinner"></div>
+                            <p class="mt-2 text-muted">加载中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card" id="detailCard" style="display: none;">
+                    <div class="card-header">
+                        <h5><i class="bi bi-info-circle"></i> 内容详情</h5>
+                    </div>
+                    <div class="card-body" id="contentDetail">
+                    </div>
+                </div>
+
+                <div class="card" id="publishCard" style="display: none;">
+                    <div class="card-header">
+                        <h5><i class="bi bi-rocket-takeoff"></i> 发布设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="platformSelector">
+                        </div>
+
+                        <div class="mt-4 d-flex gap-3">
+                            <button class="btn btn-primary flex-grow-1" id="publishBtn" onclick="publishContent()" disabled>
+                                <i class="bi bi-send-fill"></i> 一键发布
+                            </button>
+                            <button class="btn btn-outline-secondary" id="dryRunBtn" onclick="publishContent(true)" disabled>
+                                <i class="bi bi-eye"></i> 仅校验
+                            </button>
+                        </div>
+
+                        <div class="progress-bar-container" id="progressContainer">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                            </div>
+                            <p class="text-center mt-2 text-muted" id="progressText">正在发布...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="resultCard" style="display: none;">
+                    <div class="card-header">
+                        <h5><i class="bi bi-check-circle"></i> 发布结果</h5>
+                    </div>
+                    <div class="card-body" id="publishResults">
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div class="tab-content" id="tab-content-history">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="bi bi-clock-history"></i> 发布历史记录</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="refreshHistory()">
+                        <i class="bi bi-arrow-clockwise"></i> 刷新
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="history-filter">
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="text-muted mb-0">平台:</label>
+                            <select class="form-select form-select-sm" id="filter-platform" onchange="refreshHistory()">
+                                <option value="">全部</option>
+                                <option value="bilibili">B站</option>
+                                <option value="wechat_mp">公众号</option>
+                                <option value="douyin">抖音</option>
+                                <option value="tiktok">TikTok</option>
+                            </select>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="text-muted mb-0">状态:</label>
+                            <select class="form-select form-select-sm" id="filter-status" onchange="refreshHistory()">
+                                <option value="">全部</option>
+                                <option value="success">成功</option>
+                                <option value="failed">失败</option>
+                                <option value="skipped">跳过</option>
+                            </select>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="text-muted mb-0">显示:</label>
+                            <select class="form-select form-select-sm" id="filter-limit" onchange="refreshHistory()">
+                                <option value="20">最近 20 条</option>
+                                <option value="50">最近 50 条</option>
+                                <option value="100">最近 100 条</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="historyTableContainer">
+                        <div class="text-center py-4">
+                            <div class="loading-spinner"></div>
+                            <p class="mt-2 text-muted">加载中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="createModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">新建素材</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">目录名称</label>
+                        <input type="text" class="form-control" id="newContentName" placeholder="例如: my-vlog-2024">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">标题</label>
+                        <input type="text" class="form-control" id="newContentTitle" placeholder="例如: 周末探店vlog">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">内容类型</label>
+                        <select class="form-select" id="newContentType">
+                            <option value="video">视频</option>
+                            <option value="article">图文</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="createContent()">创建</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentContent = null;
+        let platforms = [];
+        let selectedPlatforms = new Set();
+
+        const platformIcons = {
+            'bilibili': 'bi-play-btn',
+            'wechat_mp': 'bi-chat-dots',
+            'douyin': 'bi-music-note-beamed',
+            'tiktok': 'bi-music-player'
+        };
+
+        const platformNames = {
+            'bilibili': 'B站',
+            'wechat_mp': '公众号',
+            'douyin': '抖音',
+            'tiktok': 'TikTok'
+        };
+
+        async function fetchPlatforms() {
+            try {
+                const res = await fetch('/api/platforms');
+                const data = await res.json();
+                platforms = data.platforms;
+                renderPlatformStatus();
+            } catch (e) {
+                console.error('Failed to fetch platforms:', e);
+            }
+        }
+
+        async function fetchContents() {
+            const container = document.getElementById('contentList');
+            try {
+                const res = await fetch('/api/contents');
+                const data = await res.json();
+
+                if (data.contents.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon"><i class="bi bi-folder-x"></i></div>
+                            <h6>暂无素材</h6>
+                            <p class="small">点击"新建"创建素材目录，或将素材放入 content/ 目录</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = data.contents.map(item => `
+                    <div class="content-item" onclick="selectContent('${item.name}')" data-name="${item.name}">
+                        <div class="title">${item.title}</div>
+                        <div class="meta">
+                            <span class="type-badge ${item.content_type}">${item.content_type === 'video' ? '视频' : '图文'}</span>
+                            <span class="ms-2">${item.platforms.map(p => platformNames[p] || p).join(' · ') || '未配置平台'}</span>
+                        </div>
+                        ${item.error ? `<div class="text-danger small mt-2"><i class="bi bi-exclamation-triangle"></i> ${item.error}</div>` : ''}
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = `
+                    <div class="text-center py-4 text-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 加载失败
+                        <p class="small mt-1">${e.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderPlatformStatus() {
+            const container = document.getElementById('platformStatus');
+            if (platforms.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon"><i class="bi bi-plug"></i></div>
+                        <h6>未配置平台</h6>
+                        <p class="small">请在 credentials.yaml 中配置平台凭据</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = platforms.map(p => `
+                <div class="platform-checkbox mb-3" style="cursor: default;">
+                    <i class="bi ${platformIcons[p.key] || 'bi-globe'} fs-3" style="color: ${p.logged_in ? '#10b981' : '#9ca3af'};"></i>
+                    <div class="flex-grow-1">
+                        <div class="platform-name">${p.name}</div>
+                        <span class="platform-status ${p.logged_in ? 'logged-in' : 'not-logged-in'}">
+                            ${p.logged_in ? '已登录' : '未登录'}
+                        </span>
+                    </div>
+                    ${!p.logged_in && (p.key === 'douyin' || p.key === 'tiktok') ? `
+                        <a href="#" class="auth-link" onclick="startAuth('${p.key}'); return false;">
+                            <i class="bi bi-box-arrow-in-right"></i> 授权
+                        </a>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function selectContent(name) {
+            currentContent = name;
+
+            document.querySelectorAll('.content-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.name === name);
+            });
+
+            document.getElementById('detailCard').style.display = 'block';
+            document.getElementById('publishCard').style.display = 'block';
+            document.getElementById('resultCard').style.display = 'none';
+
+            try {
+                const res = await fetch(`/api/content/${name}`);
+                const data = await res.json();
+
+                if (data.error) {
+                    document.getElementById('contentDetail').innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> ${data.error}
+                        </div>
+                    `;
+                    return;
+                }
+
+                document.getElementById('contentDetail').innerHTML = `
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td class="text-muted">标题</td>
+                                    <td><strong>${data.title}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">类型</td>
+                                    <td><span class="type-badge ${data.content_type}">${data.content_type === 'video' ? '视频' : '图文'}</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">标签</td>
+                                    <td>${data.tags.length ? data.tags.map(t => `<span class="badge bg-secondary me-1">${t}</span>`).join('') : '-'}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="mb-2">已启用平台</h6>
+                            ${data.platforms.map(p => `
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <i class="bi ${platformIcons[p.key] || 'bi-globe'}"></i>
+                                    <span>${platformNames[p.key] || p.key}</span>
+                                    ${p.title ? `<span class="text-muted small">(${p.title})</span>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ${data.files.length ? `
+                        <h6 class="mb-2">文件列表</h6>
+                        <div class="row">
+                            ${data.files.map(f => `
+                                <div class="col-md-4 mb-2">
+                                    <div class="d-flex align-items-center gap-2 p-2 bg-light rounded">
+                                        <i class="bi ${f.type === 'video' ? 'bi-file-earmark-play' : f.type === 'image' ? 'bi-file-earmark-image' : 'bi-file-earmark-text'}"></i>
+                                        <span class="small">${f.name}</span>
+                                        <span class="text-muted small ms-auto">${formatFileSize(f.size)}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                `;
+
+                renderPlatformSelector(data.platforms);
+            } catch (e) {
+                document.getElementById('contentDetail').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 加载失败: ${e.message}
+                    </div>
+                `;
+            }
+        }
+
+        function renderPlatformSelector(contentPlatforms) {
+            const container = document.getElementById('platformSelector');
+            selectedPlatforms.clear();
+
+            const contentPlatformKeys = new Set(contentPlatforms.map(p => p.key));
+
+            container.innerHTML = platforms.map(p => {
+                const enabledInContent = contentPlatformKeys.has(p.key);
+                const disabled = !enabledInContent || !p.logged_in;
+
+                if (enabledInContent && !disabled) {
+                    selectedPlatforms.add(p.key);
+                }
+
+                return `
+                    <div class="platform-checkbox ${disabled ? 'disabled' : ''}">
+                        <input type="checkbox" class="form-check-input" 
+                            id="plat-${p.key}" 
+                            ${!disabled ? 'checked' : ''}
+                            ${disabled ? 'disabled' : ''}
+                            onchange="togglePlatform('${p.key}')">
+                        <label class="form-check-label flex-grow-1" for="plat-${p.key}">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi ${platformIcons[p.key] || 'bi-globe'}" style="color: ${p.logged_in ? '#10b981' : '#9ca3af'};"></i>
+                                <span class="platform-name">${p.name}</span>
+                                ${!p.logged_in ? '<span class="badge bg-danger">未登录</span>' : ''}
+                                ${!enabledInContent ? '<span class="badge bg-secondary">未启用</span>' : ''}
+                            </div>
+                        </label>
+                    </div>
+                `;
+            }).join('');
+
+            updatePublishButton();
+        }
+
+        function togglePlatform(key) {
+            const checkbox = document.getElementById(`plat-${key}`);
+            if (checkbox.checked) {
+                selectedPlatforms.add(key);
+            } else {
+                selectedPlatforms.delete(key);
+            }
+            updatePublishButton();
+        }
+
+        function updatePublishButton() {
+            const btn = document.getElementById('publishBtn');
+            const dryBtn = document.getElementById('dryRunBtn');
+            const disabled = selectedPlatforms.size === 0;
+            btn.disabled = disabled;
+            dryBtn.disabled = disabled;
+        }
+
+        async function publishContent(dryRun = false) {
+            if (!currentContent || selectedPlatforms.size === 0) return;
+
+            const progressContainer = document.getElementById('progressContainer');
+            const progressText = document.getElementById('progressText');
+            const publishBtn = document.getElementById('publishBtn');
+            const dryBtn = document.getElementById('dryRunBtn');
+
+            progressContainer.classList.add('show');
+            progressText.textContent = dryRun ? '正在校验...' : '正在发布...';
+            publishBtn.disabled = true;
+            dryBtn.disabled = true;
+
+            try {
+                const res = await fetch('/api/publish', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content: currentContent,
+                        platforms: Array.from(selectedPlatforms),
+                        dry_run: dryRun
+                    })
+                });
+
+                const data = await res.json();
+                renderPublishResults(data, dryRun);
+            } catch (e) {
+                document.getElementById('publishResults').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 发布失败: ${e.message}
+                    </div>
+                `;
+                document.getElementById('resultCard').style.display = 'block';
+            } finally {
+                progressContainer.classList.remove('show');
+                updatePublishButton();
+            }
+        }
+
+        function renderPublishResults(data, dryRun) {
+            const container = document.getElementById('publishResults');
+            document.getElementById('resultCard').style.display = 'block';
+
+            const statusIcons = {
+                'success': '<i class="bi bi-check-circle-fill text-success"></i>',
+                'failed': '<i class="bi bi-x-circle-fill text-danger"></i>',
+                'skipped': '<i class="bi bi-dash-circle text-secondary"></i>'
+            };
+
+            container.innerHTML = `
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6>${dryRun ? '校验结果' : '发布结果'}</h6>
+                        <div>
+                            <span class="badge bg-success me-2">成功: ${data.success}</span>
+                            <span class="badge bg-danger me-2">失败: ${data.failed}</span>
+                            <span class="badge bg-secondary">总计: ${data.total}</span>
+                        </div>
+                    </div>
+                </div>
+                ${data.results.map(r => `
+                    <div class="result-item ${r.status}">
+                        <div class="d-flex align-items-center gap-3">
+                            ${statusIcons[r.status] || statusIcons['skipped']}
+                            <div class="flex-grow-1">
+                                <div class="platform">${platformNames[r.platform] || r.platform}</div>
+                                <div class="message">${r.message}${r.resource_id ? ` (${r.resource_id})` : ''}</div>
+                                ${r.dry_run ? '<span class="badge bg-info mt-1">DRY RUN</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        async function startAuth(platform) {
+            try {
+                const res = await fetch(`/api/auth/${platform}/url`);
+                const data = await res.json();
+                if (data.auth_url) {
+                    window.location.href = data.auth_url;
+                } else {
+                    alert('获取授权链接失败: ' + (data.error || '未知错误'));
+                }
+            } catch (e) {
+                alert('获取授权链接失败: ' + e.message);
+            }
+        }
+
+        async function createContent() {
+            const name = document.getElementById('newContentName').value.trim();
+            const title = document.getElementById('newContentTitle').value.trim() || name;
+            const type = document.getElementById('newContentType').value;
+
+            if (!name) {
+                alert('请输入目录名称');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/contents/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, title, content_type: type })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('createModal')).hide();
+                    await fetchContents();
+                    selectContent(name);
+                } else {
+                    alert('创建失败: ' + (data.error || '未知错误'));
+                }
+            } catch (e) {
+                alert('创建失败: ' + e.message);
+            }
+        }
+
+        function showCreateModal() {
+            document.getElementById('newContentName').value = '';
+            document.getElementById('newContentTitle').value = '';
+            new bootstrap.Modal(document.getElementById('createModal')).show();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function refreshAll() {
+            fetchPlatforms();
+            fetchContents();
+            refreshHistory();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.getElementById(`tab-content-${tabName}`).classList.add('active');
+
+            if (tabName === 'history') {
+                refreshHistory();
+            }
+        }
+
+        async function refreshHistory() {
+            const container = document.getElementById('historyTableContainer');
+            const platform = document.getElementById('filter-platform').value;
+            const status = document.getElementById('filter-status').value;
+            const limit = document.getElementById('filter-limit').value;
+
+            try {
+                let url = `/api/history?limit=${limit}`;
+                if (platform) url += `&platform=${platform}`;
+                if (status) url += `&status=${status}`;
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.error) {
+                    container.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> ${data.error}
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (data.records.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon"><i class="bi bi-clock-history"></i></div>
+                            <h6>暂无发布历史</h6>
+                            <p class="small">发布内容后，记录将显示在这里</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                renderHistoryTable(data.records);
+            } catch (e) {
+                container.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 加载失败: ${e.message}
+                    </div>
+                `;
+            }
+        }
+
+        function renderHistoryTable(records) {
+            const container = document.getElementById('historyTableContainer');
+
+            const statusLabels = {
+                'success': '成功',
+                'failed': '失败',
+                'skipped': '跳过'
+            };
+
+            let tableHtml = `
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 180px;">时间</th>
+                            <th>标题</th>
+                            <th style="width: 100px;">平台</th>
+                            <th style="width: 80px;">状态</th>
+                            <th style="width: 150px;">Resource ID</th>
+                            <th style="width: 50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            records.forEach((r, index) => {
+                const hasError = r.error_message && r.error_message.length > 0;
+                const timeStr = formatDateTime(r.publish_time);
+
+                tableHtml += `
+                    <tr class="${hasError ? 'expandable' : ''}" ${hasError ? `onclick="toggleErrorDetail(${index})"` : ''} data-index="${index}">
+                        <td>${timeStr}</td>
+                        <td>${escapeHtml(r.content_title)}</td>
+                        <td>${platformNames[r.platform] || r.platform}</td>
+                        <td><span class="status-badge ${r.status}">${statusLabels[r.status] || r.status}</span></td>
+                        <td class="text-muted small">${r.resource_id || '-'}</td>
+                        <td>
+                            ${hasError ? `<i class="bi bi-chevron-down expand-icon" id="expand-icon-${index}"></i>` : ''}
+                        </td>
+                    </tr>
+                `;
+
+                if (hasError) {
+                    tableHtml += `
+                        <tr id="error-row-${index}" style="display: none;">
+                            <td colspan="6">
+                                <div class="error-detail">
+                                    <strong>错误信息:</strong><br>
+                                    ${escapeHtml(r.error_message)}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+
+            tableHtml += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = tableHtml;
+        }
+
+        function toggleErrorDetail(index) {
+            const errorRow = document.getElementById(`error-row-${index}`);
+            const icon = document.getElementById(`expand-icon-${index}`);
+
+            if (errorRow.style.display === 'none') {
+                errorRow.style.display = 'table-row';
+                icon.classList.add('expanded');
+            } else {
+                errorRow.style.display = 'none';
+                icon.classList.remove('expanded');
+            }
+        }
+
+        function formatDateTime(isoString) {
+            const date = new Date(isoString);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchPlatforms();
+            fetchContents();
+        });
+    </script>
+</body>
+</html>
